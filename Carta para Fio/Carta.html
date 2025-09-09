@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carta de amor interactiva</title>
+  <style>
+    :root{--bg1:#ff9a9e;--bg2:#fad0c4;--accent:#ff6b81;--card:#fff8f9}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:radial-gradient(circle at 10% 10%,rgba(255,255,255,0.12),transparent 10%),linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;padding:30px}
+
+    .card{width:min(920px,96%);background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.95));border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.12);padding:28px;position:relative;overflow:hidden}
+    header{display:flex;gap:16px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#ffb199);box-shadow:0 6px 18px rgba(255,107,129,0.18)}
+    .logo svg{width:40px;height:40px}
+    h1{margin:0;font-size:20px;color:#6b0b27}
+    p.lead{margin:6px 0 0;color:#5a1b2b}
+
+    /* estilo para la foto añadida */
+    .header-photo{max-height:70px;border-radius:10px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.15)}
+    .header-photo img{display:block;height:70px;width:auto}
+
+    .content{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px}
+    .left{padding:18px}
+    .card-inner{background:var(--card);padding:18px;border-radius:12px;min-height:360px;position:relative}
+
+    .typewriter{font-size:18px;line-height:1.5;color:#3b1b2a;white-space:pre-wrap;min-height:140px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 6px 14px rgba(255,107,129,0.12)}
+    button.secondary{background:white;color:var(--accent);box-shadow:none;border:1px solid rgba(107,11,39,0.06)}
+
+    .right{display:flex;flex-direction:column;gap:12px}
+    .hearts{display:flex;flex-wrap:wrap;gap:10px}
+    .heart{width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.4) 8%,#ffdbe1 100%);display:grid;place-items:center;cursor:pointer;user-select:none;box-shadow:0 8px 18px rgba(0,0,0,0.06)}
+    .heart .emoji{font-size:28px}
+
+    .secret{min-height:110px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,250,250,0.9),#fff);border:1px dashed rgba(255,107,129,0.12);overflow:auto}
+
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+
+    /* floating hearts animation */
+    .floaters{position:absolute;inset:0;pointer-events:none}
+    .floater{position:absolute;opacity:0.9;font-size:20px;transform:translateY(0);animation:rise 6s linear infinite}
+    @keyframes rise{0%{transform:translateY(10vh) scale(0.8);opacity:0.9}100%{transform:translateY(-120vh) scale(1.2);opacity:0.02}}
+
+    /* responsive */
+    @media (max-width:880px){.content{grid-template-columns:1fr}.right{order:2}.left{order:1}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="tituloCarta">
+    <div class="floaters" aria-hidden="true"></div>
+    <header>
+      <div class="logo" aria-hidden="true"> 
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-7-4.35-9-8.5C1.4 8.9 5.2 4 9.5 6.2 11 7.2 12 8.9 12 8.9S13 7.2 14.5 6.2C18.8 4 22.6 8.9 21 12.5 19 16.65 12 21 12 21z" fill="#fff" opacity="0.9"/></svg>
+      </div>
+      <div>
+        <h1 id="tituloCarta">Carta para mi amor</h1>
+        <p class="lead">Un pequeño regalo interactivo hecho con cariño. Toca los corazones, reproduce la melodía y descarga la carta cuando quieras.</p>
+      </div>
+      <div class="header-photo" aria-hidden="false">
+        <!-- reemplaza la ruta si quieres otra foto -->
+        <img src="WhatsApp Image 2025-09-08 at 20.41.41_0880dd92.jpg" alt="Foto de nosotros abrazados" />
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="left">
+        <div class="card-inner">
+          <div id="texto" class="typewriter" aria-live="polite"></div>
+
+          <div class="controls">
+            <button id="startBtn">Comenzar</button>
+            <button id="pauseBtn" class="secondary">Pausar</button>
+            <button id="revealAll" class="secondary">Mostrar todo</button>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <button id="playMelody">▶︎ Reproducir melodía</button>
+            <button id="download" class="secondary">Descargar carta (.html)</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="right" aria-label="Sorpresas">
+        <div class="card-inner">
+          <h3 style="margin-top:0">Pequeñas sorpresas</h3>
+          <div class="hearts" role="list">
+            <div class="heart" tabindex="0" role="button" aria-pressed="false" data-msg="Eres mi primer pensamiento al despertar."><div class="emoji">💖</div></div>
+            <div class="heart" tabindex="0" role="button" aria-pressed="false" data-msg="Contigo las cosas simples se vuelven mágicas."><div class="emoji">🌅</div></div>
+            <div class="heart" tabindex="0" role="button" aria-pressed="false" data-msg="Tu risa es mi canción favorita."><div class="emoji">🎶</div></div>
+            <div class="heart" tabindex="0" role="button" aria-pressed="false" data-msg="Gracias por creer en nosotros."><div class="emoji">🤝</div></div>
+          </div>
+
+          <div style="margin-top:10px" class="secret" id="secretBox">Toca cualquiera de los corazones para ver un mensaje secreto.</div>
+        </div>
+
+        <div class="card-inner">
+          <h3 style="margin-top:0">Pequeñas decisiones</h3>
+          <p style="margin:0 0 8px">¿Qué quieres que haga después?</p>
+          <div style="display:flex;gap:8px">
+            <button id="confettiBtn">Lluvia de confeti</button>
+            <button id="heartsBtn" class="secondary">Más corazones</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <small>Hecho con cariño ❤️ </small>
+      <div></div>
+    </footer>
+
+    <canvas id="confettiCanvas" style="position:absolute;inset:0;pointer-events:none"></canvas>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', ()=>{
+    /* Texto que se escribe con efecto máquina de escribir */
+    const lines = [
+      "Mi amor,",
+      "No tengo una pluma mágica, pero sí mil motivos para escribirte.",
+      "Cada día a tu lado es un descubrimiento: de paciencia, de ternura y de risas compartidas.",
+      "Cuando me miras, el mundo se vuelve más sencillo. Cuando me tomas la mano, sé que todo estará bien.",
+      "Gracias por ser mi compañera, por tus abrazos y por la forma en que conviertes lo cotidiano en especial.",
+      "Te amo hoy, y quiero seguir eligiéndote mañana y todos los días.",
+      "Con todo mi corazón,",
+      "Tu Amor, Damian"
+    ];
+
+    const textoEl = document.getElementById('texto');
+    let lineIndex = 0, charIndex = 0, typing=false, paused=false;
+
+    function typeStep(){
+      if(paused) return;
+      if(lineIndex>=lines.length) return;
+      typing=true;
+      const current = lines[lineIndex];
+      textoEl.textContent = lines.slice(0,lineIndex).join('\n') + (charIndex>0 ? '\n' : '') + current.slice(0,charIndex);
+      charIndex++;
+      if(charIndex>current.length){
+        lineIndex++; charIndex=0;
+        setTimeout(()=>{ if(!paused) typeStep(); }, 650);
+      } else {
+        setTimeout(typeStep, 30 + Math.random()*40);
+      }
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const revealAllBtn = document.getElementById('revealAll');
+
+    startBtn && startBtn.addEventListener('click', ()=>{ paused=false; if(!typing) typeStep(); else typing=true;});
+    pauseBtn && pauseBtn.addEventListener('click', ()=>{ paused=true; typing=false;});
+    revealAllBtn && revealAllBtn.addEventListener('click', ()=>{ paused=true; textoEl.textContent = lines.join('\n'); lineIndex=lines.length; });
+
+    // Hearts interaction
+    document.querySelectorAll('.heart').forEach(h=>{
+      h.addEventListener('click', ()=>{ showSecret(h.dataset.msg); h.setAttribute('aria-pressed','true'); popHeart(h); });
+      h.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); h.click(); } });
+    });
+
+    function showSecret(msg){
+      const box = document.getElementById('secretBox');
+      box.textContent='';
+      let i=0;
+      const iv=setInterval(()=>{
+        box.textContent += msg[i++]||'';
+        if(i>=msg.length) clearInterval(iv);
+      },28);
+    }
+
+    // Pop animation
+    function popHeart(el){
+      el.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+
+    // Floating hearts generator
+    function spawnFloaters(){
+      const container = document.querySelector('.floaters');
+      if(!container) return;
+      for(let i=0;i<16;i++){
+        const el = document.createElement('div');
+        el.className='floater';
+        el.style.left = Math.random()*100 + '%';
+        el.style.top = Math.random()*100 + '%';
+        el.style.fontSize = (12+Math.random()*28)+'px';
+        el.textContent = ['❤','💞','💕','💓'][Math.floor(Math.random()*4)];
+        el.style.animationDelay = (Math.random()*6)+'s';
+        el.style.opacity = 0.9 - Math.random()*0.6;
+        container.appendChild(el);
+      }
+    }
+    spawnFloaters();
+
+    // Confetti (simple)
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas && confettiCanvas.getContext ? confettiCanvas.getContext('2d') : null;
+    function resize(){ if(confettiCanvas){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; } }
+    addEventListener('resize', resize); resize();
+
+    function launchConfetti(){
+      if(!ctx) return;
+      const pieces = [];
+      const colors = ['#ff6b81','#ffd1dc','#ffb199','#ffd6e0','#ff8fa3'];
+      for(let i=0;i<160;i++){
+        pieces.push({x: Math.random()*confettiCanvas.width, y: -20 - Math.random()*300, r:2+Math.random()*6, vx:(Math.random()-0.5)*6, vy:2+Math.random()*6, c: colors[Math.floor(Math.random()*colors.length)], rot:Math.random()*360});
+      }
+      let t=0;
+      function frame(){
+        t++; ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+        for(const p of pieces){
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.rot += p.vx*0.5;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r, p.r*1.6);
+          ctx.restore();
+        }
+        if(t<200) requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    const confettiBtn = document.getElementById('confettiBtn');
+    confettiBtn && confettiBtn.addEventListener('click', ()=>{ launchConfetti(); });
+
+    // More hearts
+    const heartsBtn = document.getElementById('heartsBtn');
+    heartsBtn && heartsBtn.addEventListener('click', ()=>{
+      const container = document.querySelector('.hearts');
+      for(let i=0;i<6;i++){ const d = document.createElement('div'); d.className='heart'; d.tabIndex=0; d.dataset.msg='Eres mi persona favorita.'; d.innerHTML='<div class="emoji">💘</div>'; d.addEventListener('click', ()=>{ showSecret(d.dataset.msg); popHeart(d); }); container.appendChild(d); }
+    });
+
+    // Simple WebAudio melody
+    const playMelodyBtn = document.getElementById('playMelody');
+    let audioCtx=null; let playing=false; let oscGain;
+    playMelodyBtn && playMelodyBtn.addEventListener('click', async function(){
+      if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); oscGain = audioCtx.createGain(); oscGain.gain.value=0.0001; oscGain.connect(audioCtx.destination); }
+      if(!playing){
+        playing=true; this.textContent='■ Detener melodía';
+        const now = audioCtx.currentTime;
+        const notes = [440, 660, 550, 440, 370, 440];
+        for(let i=0;i<notes.length;i++){
+          const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(notes[i], now + i*0.45);
+          o.connect(oscGain);
+          o.start(now + i*0.45); o.stop(now + i*0.45 + 0.4);
+          oscGain.gain.cancelScheduledValues(now + i*0.45);
+          oscGain.gain.setValueAtTime(0.08,now + i*0.45);
+          oscGain.gain.exponentialRampToValueAtTime(0.0001, now + i*0.45 + 0.4);
+        }
+        setTimeout(()=>{ playing=false; this.textContent='▶︎ Reproducir melodía'; }, notes.length*450 + 100);
+      } else { playing=false; this.textContent='▶︎ Reproducir melodía'; }
+    });
+
+    // Download current page as .html
+    const downloadBtn = document.getElementById('download');
+    downloadBtn && downloadBtn.addEventListener('click', ()=>{
+      const doctype = '<!doctype html>\n';
+      const html = doctype + document.documentElement.outerHTML;
+      const blob = new Blob([html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='carta_para_novia.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Start typing automatically little after load
+    setTimeout(()=>{ startBtn && startBtn.click(); },900);
+
+    // Accessibility: pause typing on focus outside
+    window.addEventListener('blur', ()=>{ paused=true; });
+
+  }); // DOMContentLoaded end
+  </script>
+</body>
+</html>
